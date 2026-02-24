@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STP Data Collector v1.0</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>STP Data Collector</h1>
+                <p class="subtitle">System zbierania danych zawodników — 28.12.2022</p>
+            </div>
+            <div class="grant-info">
+                <p><strong>Sportpredictor Sp. z o.o.</strong></p>
+                <p>Projekt B+R: SPORTPREDICTOR-STP</p>
+                <p class="grant-number">POIR 01.03.01-00-0083/V.DV.001-02.00/22</p>
+            </div>
+        </header>
+
+        <!-- Info Panel -->
+        <section class="info-panel">
+            <h2>O Systemie</h2>
+            <p>
+                <strong>Cel:</strong> Zbieranie i organizacja danych zawodników<br>
+                <strong>Zmienne:</strong> 109 parametrów (antropometryczne, motoryczne, skład ciała)<br>
+                <strong>Źródła danych:</strong> Formularz ręczny + automatyczne parsowanie PDF InBody 270
+            </p>
+        </section>
+
+        <!-- InBody Upload Section -->
+        <section class="inbody-upload">
+            <h2>Wgraj raport InBody 270</h2>
+            <div class="upload-area">
+                <input type="file" id="inbodyPdfInput" accept=".pdf" style="display: none;">
+                <button class="btn-upload" onclick="document.getElementById('inbodyPdfInput').click()">
+                    Wybierz plik PDF
+                </button>
+                <div id="uploadStatus" class="upload-status"></div>
+            </div>
+        </section>
+
+        <!-- Form Section -->
+        <section class="form-section">
+            <h2>Formularz Danych Zawodnika</h2>
+            
+            <!-- Section 1: Dane identyfikacyjne -->
+            <div class="form-accordion">
+                <button class="accordion-header active" onclick="toggleAccordion(this)">
+                    <span>Dane identyfikacyjne</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content" style="display: block;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="playerId">ID badanego:</label>
+                            <input type="text" id="playerId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="birthYear">Rocznik (rok urodzenia):</label>
+                            <input type="number" id="birthYear" min="2000" max="2020">
+                        </div>
+                        <div class="form-group">
+                            <label for="group">Grupa (szkoła i klasa):</label>
+                            <input type="text" id="group">
+                        </div>
+                        <div class="form-group">
+                            <label for="sex">Płeć:</label>
+                            <select id="sex">
+                                <option value="">Wybierz...</option>
+                                <option value="M">Męska</option>
+                                <option value="K">Kobieta</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="testDateTime">Data/czas testu:</label>
+                            <input type="datetime-local" id="testDateTime">
+                        </div>
+                        <div class="form-group">
+                            <label for="birthDate">Data urodzenia (RRRR-MM-DD):</label>
+                            <input type="date" id="birthDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="birthMonth">Miesiąc urodzenia:</label>
+                            <input type="number" id="birthMonth" min="1" max="12" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="birthQuarter">Kwartał urodzenia:</label>
+                            <input type="number" id="birthQuarter" min="1" max="4" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="birthHalf">Połowa roku urodzenia:</label>
+                            <input type="number" id="birthHalf" min="1" max="2" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Parametry antropometryczne -->
+            <div class="form-accordion">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Parametry antropometryczne</span>
+                    <span class="accordion-icon">▶</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bodyMass">Masa ciała [kg]:</label>
+                            <input type="number" id="bodyMass" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="bodyHeight1">Wysokość ciała 1 [cm]:</label>
+                            <input type="number" id="bodyHeight1" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="bodyHeight2">Wysokość ciała 2 [cm]:</label>
+                            <input type="number" id="bodyHeight2" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="bodyHeightAvg">Średnia wysokość ciała [cm]:</label>
+                            <input type="number" id="bodyHeightAvg" step="0.1" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="benchHeight">Wysokość ławki [cm]:</label>
+                            <input type="number" id="benchHeight" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sittingHeight1">Wysokość siedząca 1 [cm]:</label>
+                            <input type="number" id="sittingHeight1" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sittingHeight2">Wysokość siedząca 2 [cm]:</label>
+                            <input type="number" id="sittingHeight2" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sittingHeightAvg">Średnia wysokość siedząca [cm]:</label>
+                            <input type="number" id="sittingHeightAvg" step="0.1" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Testy Squat Jump -->
+            <div class="form-accordion">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Testy Squat Jump (SJ)</span>
+                    <span class="accordion-icon">▶</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="sj1">SJ_1 [cm]:</label>
+                            <input type="number" id="sj1" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sj2">SJ_2 [cm]:</label>
+                            <input type="number" id="sj2" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sj3">SJ_3 [cm]:</label>
+                            <input type="number" id="sj3" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sj4">SJ_4 [cm] (opcjonalnie):</label>
+                            <input type="number" id="sj4" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="bestSJ">BEST SJ [cm]:</label>
+                            <input type="number" id="bestSJ" step="0.1" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="sjAvg">SJ_AVG [cm]:</label>
+                            <input type="number" id="sjAvg" step="0.1" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="sjPPO">SJ_PPO [W]:</label>
+                            <input type="number" id="sjPPO" step="0.1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Testy Counter Movement Jump -->
+            <div class="form-accordion">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Testy Counter Movement Jump (CMJ)</span>
+                    <span class="accordion-icon">▶</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="cmj1">CMJ_1 [cm]:</label>
+                            <input type="number" id="cmj1" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="cmj2">CMJ_2 [cm]:</label>
+                            <input type="number" id="cmj2" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="cmj3">CMJ_3 [cm]:</label>
+                            <input type="number" id="cmj3" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="cmj4">CMJ_4 [cm] (opcjonalnie):</label>
+                            <input type="number" id="cmj4" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="cmjAvg">CMJ_avg [cm]:</label>
+                            <input type="number" id="cmjAvg" step="0.1" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="bestCMJ">BEST CMJ [cm]:</label>
+                            <input type="number" id="bestCMJ" step="0.1" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="cmjPPO">CMJ_PPO [W]:</label>
+                            <input type="number" id="cmjPPO" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="cmjSjRatio">CMJ/SJ ratio:</label>
+                            <input type="number" id="cmjSjRatio" step="0.01" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Testy Sprint -->
+            <div class="form-accordion">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Testy szybkościowe (Sprint)</span>
+                    <span class="accordion-icon">▶</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="split0_5">SPLIT 0-5m [s]:</label>
+                            <input type="number" id="split0_5" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="split5_10">SPLIT 5-10m [s]:</label>
+                            <input type="number" id="split5_10" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="split10_15">SPLIT 10-15m [s]:</label>
+                            <input type="number" id="split10_15" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="split15_20">SPLIT 15-20m [s]:</label>
+                            <input type="number" id="split15_20" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="split20_25">SPLIT 20-25m [s]:</label>
+                            <input type="number" id="split20_25" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="split25_30">SPLIT 25-30m [s]:</label>
+                            <input type="number" id="split25_30" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="best30m">BEST 30M [s]:</label>
+                            <input type="number" id="best30m" step="0.001">
+                        </div>
+                        <div class="form-group">
+                            <label for="best5mPPO">BEST 5m PPO [W]:</label>
+                            <input type="number" id="best5mPPO" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="best30mPPO">BEST 30m PPO [W]:</label>
+                            <input type="number" id="best30mPPO" step="0.1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: Test CODAT -->
+            <div class="form-accordion">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Test CODAT (Change of Direction)</span>
+                    <span class="accordion-icon">▶</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="codat1">CODAT_1 [s]:</label>
+                            <input type="number" id="codat1" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="codat2">CODAT_2 [s]:</label>
+                            <input type="number" id="codat2" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="bestCodat">BEST CODAT [s]:</label>
+                            <input type="number" id="bestCodat" step="0.01" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 7: Dane InBody 270 -->
+            <div class="form-accordion">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>Dane InBody 270 (parsowane z PDF)</span>
+                    <span class="accordion-icon">▶</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="inbodyMass">Body Mass [kg] (InBody):</label>
+                            <input type="number" id="inbodyMass" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="totalBodyWater">Total Body Water [L]:</label>
+                            <input type="number" id="totalBodyWater" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="protein">Protein [kg]:</label>
+                            <input type="number" id="protein" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="minerals">Minerals [kg]:</label>
+                            <input type="number" id="minerals" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="bodyFatMass">Body Fat Mass [kg]:</label>
+                            <input type="number" id="bodyFatMass" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="leanBodyMass">Lean Body Mass [kg]:</label>
+                            <input type="number" id="leanBodyMass" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="skeletalMuscleMass">Skeletal Muscle Mass [kg]:</label>
+                            <input type="number" id="skeletalMuscleMass" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="bmi">BMI [kg/m²]:</label>
+                            <input type="number" id="bmi" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="percentBodyFat">Percent Body Fat [%]:</label>
+                            <input type="number" id="percentBodyFat" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="waistHipRatio">Waist-Hip Ratio:</label>
+                            <input type="number" id="waistHipRatio" step="0.01" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="basalMetabolicRate">Basal Metabolic Rate [kcal]:</label>
+                            <input type="number" id="basalMetabolicRate" step="1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="inbodyScore">InBody Score:</label>
+                            <input type="number" id="inbodyScore" step="1" class="inbody-field">
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin: 20px 0 15px 0; color: #64748b;">Segmental Lean Analysis (kg)</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="segLeanRA">Right Arm (RA):</label>
+                            <input type="number" id="segLeanRA" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segLeanLA">Left Arm (LA):</label>
+                            <input type="number" id="segLeanLA" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segLeanTR">Trunk (TR):</label>
+                            <input type="number" id="segLeanTR" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segLeanRL">Right Leg (RL):</label>
+                            <input type="number" id="segLeanRL" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segLeanLL">Left Leg (LL):</label>
+                            <input type="number" id="segLeanLL" step="0.1" class="inbody-field">
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 20px 0 15px 0; color: #64748b;">Segmental Fat Analysis (kg)</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="segFatRA">Right Arm (RA):</label>
+                            <input type="number" id="segFatRA" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segFatLA">Left Arm (LA):</label>
+                            <input type="number" id="segFatLA" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segFatTR">Trunk (TR):</label>
+                            <input type="number" id="segFatTR" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segFatRL">Right Leg (RL):</label>
+                            <input type="number" id="segFatRL" step="0.1" class="inbody-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="segFatLL">Left Leg (LL):</label>
+                            <input type="number" id="segFatLL" step="0.1" class="inbody-field">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn-save" onclick="savePlayer()">Zapisz zawodnika</button>
+                <button class="btn-reset" onclick="resetForm()">Wyczyść formularz</button>
+                <button class="btn-export" onclick="exportData()">Eksportuj dane</button>
+            </div>
+        </section>
+
+        <!-- Players List -->
+        <section class="players-list" id="playersListSection">
+            <h2>Lista zawodników</h2>
+            <div class="players-actions">
+                <button class="btn-secondary" onclick="loadPlayersList()">Odśwież listę</button>
+                <button class="btn-secondary" onclick="clearAllData()">Wyczyść bazę danych</button>
+            </div>
+            <div id="playersTable" class="players-table"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2022 Sportpredictor Sp. z o.o. | Projekt B+R w ramach POIR.01.03.01-00-0083</p>
+            <p>System zbierania danych zawodników</p>
+            <p style="margin-top: 15px;"><strong>Kontakt:</strong> Tel: 697 319 807 | Email: biuro@sportpredictors.com</p>
+            <p class="version">STP Data Collector v1.0 — 28.12.2022</p>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="inbody-parser.js"></script>
+    <script src="data-manager.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

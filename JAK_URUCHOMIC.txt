@@ -1,0 +1,259 @@
+════════════════════════════════════════════════════════════════════
+  STP DATA COLLECTOR - Prototyp v1.0
+  Instrukcja Uruchomienia
+  Data: 28.12.2022
+════════════════════════════════════════════════════════════════════
+
+📋 SZYBKI START (najprostszy sposób):
+
+1. Otwórz plik "index.html" w przeglądarce internetowej
+   (kliknij dwukrotnie lub przeciągnij do przeglądarki)
+2. Gotowe! Aplikacja działa.
+
+
+════════════════════════════════════════════════════════════════════
+
+📖 INSTRUKCJA KROK PO KROKU:
+
+KROK 1: Uruchomienie
+-------------------
+OPCJA A - Bezpośrednie otwarcie (ZALECANE):
+  • Windows: Kliknij prawym przyciskiem na "index.html" 
+    → Otwórz za pomocą → Chrome/Firefox/Edge
+  
+  • macOS: Kliknij prawym na "index.html" 
+    → Otwórz za pomocą → Safari/Chrome/Firefox
+  
+  • Linux: Prawy przycisk na "index.html" 
+    → Otwórz za pomocą → Firefox/Chromium
+
+OPCJA B - Lokalny serwer (dla zaawansowanych):
+  • Python 3.x:
+    python3 -m http.server 8000
+    Otwórz: http://localhost:8000
+  
+  • Node.js (jeśli zainstalowany):
+    npx http-server
+    Otwórz: http://localhost:8080
+
+
+KROK 2: Użytkowanie - Formularz ręczny
+-------------------
+1. Wypełnij sekcje formularza (kliknij nagłówek aby rozwinąć)
+   • Dane identyfikacyjne (wymagane: ID badanego)
+   • Parametry antropometryczne
+   • Testy SJ (Squat Jump)
+   • Testy CMJ (Counter Movement Jump)
+   • Testy Sprint
+   • Test CODAT
+   
+2. Wartości auto-obliczane wypełniają się automatycznie:
+   - Średnie wysokości ciała/siedzącej
+   - BEST SJ, SJ_AVG
+   - BEST CMJ, CMJ_avg, CMJ/SJ ratio
+   - BEST CODAT
+   
+3. Kliknij "💾 Zapisz zawodnika"
+4. Dane zapisują się lokalnie w przeglądarce
+
+KROK 3: Upload PDF InBody 270
+-------------------
+1. Kliknij niebieski przycisk "📤 Wybierz plik PDF InBody 270"
+2. Wybierz raport PDF z urządzenia InBody 270
+3. Poczekaj na parsowanie (kilka sekund)
+4. Dane automatycznie wypełnią sekcję "Dane InBody 270"
+5. Sprawdź poprawność danych
+6. Uzupełnij pozostałe sekcje formularza
+7. Zapisz zawodnika
+
+UWAGA: W prototypie, jeśli PDF nie zostanie rozpoznany,
+       wstawione zostaną przykładowe dane testowe.
+
+KROK 4: Zarządzanie danymi
+-------------------
+• LISTA ZAWODNIKÓW: Przewiń w dół aby zobaczyć zapisanych
+• EDYCJA: Kliknij "✏️ Edytuj" przy zawodniku
+• USUWANIE: Kliknij "🗑️ Usuń" przy zawodniku
+• EKSPORT: Kliknij "📥 Eksportuj dane" i wybierz format:
+  - OK = JSON (można zaimportować ponownie)
+  - Anuluj = CSV (Excel, SPSS, R, Python)
+
+
+════════════════════════════════════════════════════════════════════
+
+🔧 WYMAGANIA SYSTEMOWE:
+
+Minimalne:
+----------
+• System operacyjny: Windows 7+, macOS 10.12+, Linux
+• Przeglądarka: 
+  - Chrome 90+
+  - Firefox 88+
+  - Safari 14+
+  - Edge 90+
+• RAM: 2 GB
+• Rozdzielczość ekranu: 1024x768 lub wyższa
+
+Zalecane:
+---------
+• System: Windows 10/11, macOS 12+, Ubuntu 20.04+
+• Przeglądarka: Najnowsza wersja Chrome/Firefox/Safari/Edge
+• RAM: 4 GB+
+• Rozdzielczość: 1920x1080 (Full HD)
+
+
+════════════════════════════════════════════════════════════════════
+
+📁 STRUKTURA PLIKÓW:
+
+prototyp-STP-collector/
+├── index.html              # ← GŁÓWNY PLIK - otwórz ten!
+├── styles.css              # Stylizacja
+├── app.js                  # Logika aplikacji
+├── inbody-parser.js        # Parser PDF InBody 270
+├── data-manager.js         # Zarządzanie danymi (localStorage)
+├── README.md               # Dokumentacja szczegółowa
+└── JAK_URUCHOMIC.txt       # Ten plik
+
+
+════════════════════════════════════════════════════════════════════
+
+📊 CO ZBIERA APLIKACJA - 109 PARAMETRÓW:
+
+1. Dane identyfikacyjne (9)
+   - ID badanego, Rocznik, Grupa, Płeć
+   - Data testu, Data urodzenia
+   - Miesiąc/kwartał/połowa roku urodzenia
+
+2. Parametry antropometryczne (8)
+   - Masa ciała, Wysokość ciała (2x), Średnia
+   - Wysokość ławki, Wysokość siedząca (2x), Średnia
+
+3. Testy Squat Jump - SJ (7)
+   - SJ_1, SJ_2, SJ_3, SJ_4
+   - BEST SJ, SJ_AVG, SJ_PPO
+
+4. Testy Counter Movement Jump - CMJ (8)
+   - CMJ_1, CMJ_2, CMJ_3, CMJ_4
+   - CMJ_avg, BEST CMJ, CMJ_PPO
+   - CMJ/SJ ratio
+
+5. Testy Sprint (9)
+   - SPLIT 0-5m, 5-10m, 10-15m, 15-20m, 20-25m, 25-30m
+   - BEST 30M
+   - BEST 5m PPO, BEST 30m PPO
+
+6. Test CODAT (3)
+   - CODAT_1, CODAT_2
+   - BEST CODAT
+
+7. InBody 270 - Podstawowe (12)
+   - Body Mass, Total Body Water, Protein, Minerals
+   - Body Fat Mass, Lean Body Mass, Skeletal Muscle Mass
+   - BMI, Percent Body Fat, Waist-Hip Ratio
+   - Basal Metabolic Rate, InBody Score
+
+8. InBody 270 - Segmental Lean (5)
+   - Right Arm, Left Arm, Trunk, Right Leg, Left Leg
+
+9. InBody 270 - Segmental Fat (5)
+   - Right Arm, Left Arm, Trunk, Right Leg, Left Leg
+
+
+════════════════════════════════════════════════════════════════════
+
+❓ NAJCZĘSTSZE PROBLEMY:
+
+Problem: "Plik nie otwiera się"
+Rozwiązanie: Upewnij się, że masz przeglądarkę internetową.
+             Spróbuj przeciągnąć plik do okna przeglądarki.
+
+Problem: "Nie mogę zapisać zawodnika"
+Rozwiązanie: Pole "ID badanego" jest wymagane.
+             Sprawdź czy localStorage jest włączony w przeglądarce.
+
+Problem: "PDF InBody nie parsuje się"
+Rozwiązanie: W prototypie wstawi przykładowe dane testowe.
+             Dla produkcji: parser wymaga dostosowania do
+             rzeczywistych PDF-ów z InBody 270.
+
+Problem: "Dane znikły po zamknięciu przeglądarki"
+Rozwiązanie: Dane zapisują się w localStorage przeglądarki.
+             Jeśli wyczyszczono dane przeglądarki, dane znikają.
+             Zalecany eksport co jakiś czas!
+
+Problem: "Accordion nie rozwija się"
+Rozwiązanie: Kliknij ponownie nagłówek sekcji.
+             Jeśli nie działa - odśwież stronę (F5).
+
+Problem: "Auto-obliczenia nie działają"
+Rozwiązanie: Wprowadź wartości ponownie.
+             Pola readonly (szare) są auto-obliczane.
+
+Problem: "Nie mogę eksportować danych"
+Rozwiązanie: Musisz mieć zapisanych zawodników.
+             Sprawdź sekcję "Lista zawodników".
+
+Problem: "Eksport CSV - błędne kodowanie"
+Rozwiązanie: Otwórz CSV w Notatniku i zapisz jako UTF-8.
+             Lub import do Excel: Dane → Z pliku → UTF-8.
+
+
+════════════════════════════════════════════════════════════════════
+
+💡 WSKAZÓWKI:
+
+✓ Auto-zapis: Użyj "Zapisz zawodnika" po wypełnieniu każdej sekcji
+
+✓ Backup: Regularnie eksportuj dane do JSON/CSV jako kopia zapasowa
+
+✓ Accordion: Rozwijaj tylko potrzebne sekcje aby nie przescrollować
+
+✓ InBody PDF: Jeśli masz PDF InBody - wgraj go NAJPIERW,
+  potem uzupełnij pozostałe testy ręcznie
+
+✓ Edycja: Możesz edytować zapisanych zawodników -
+  kliknij "Edytuj", zmień dane, zapisz ponownie
+
+✓ Czyszczenie: "Wyczyść formularz" czyści tylko formularz,
+  nie usuwa zapisanych zawodników
+
+✓ localStorage: Dane zapisują się lokalnie w przeglądarce.
+  Nie usuwaj cache/localStorage przeglądarki!
+
+✓ Offline: Aplikacja działa offline po pierwszym załadowaniu
+
+
+════════════════════════════════════════════════════════════════════
+
+📞 WSPARCIE TECHNICZNE:
+
+Sportpredictor Sp. z o.o.
+Tel: 697 319 807
+Email: biuro@sportpredictors.com
+
+Projekt B+R: SPORTPREDICTOR-STP
+Nr Umowy: POIR.01.03.01-00-0083/V.DV.001-02.00/22
+
+
+════════════════════════════════════════════════════════════════════
+
+📝 DODATKOWE INFORMACJE:
+
+• Aplikacja działa w trybie offline (bez Internetu)*
+• Wszystkie obliczenia wykonywane lokalnie w przeglądarce
+• Żadne dane nie są wysyłane do serwera
+• Aplikacja nie wymaga instalacji
+• Kompatybilna z Windows, macOS i Linux
+
+* Uwaga: Biblioteka pdf.js ładowana z CDN wymaga Internetu
+  przy pierwszym uruchomieniu. Potem cache pozwala na offline.
+
+
+════════════════════════════════════════════════════════════════════
+
+© 2026 Sportpredictor Sp. z o.o.
+Wszystkie prawa zastrzeżone.
+
+Prototyp demonstracyjny - wersja 1.0
+Data wydania: 24 lutego 2026
